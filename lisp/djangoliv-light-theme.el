@@ -32,28 +32,10 @@
 ;; (add-to-list 'default-frame-alist '(foreground-color . "black"))
 
 
-;; tabbar
-(setq tabbar-background-color "gainsboro") ;; the color of the tabbar background
-(custom-set-variables
- '(tabbar-scroll-left-button (quote (("") "")))
- '(tabbar-scroll-right-button (quote (("") ""))))
+;; tab-line / tab-bar
 (custom-set-faces
-  '(tab-bar ((t (:background "grey"))))
- '(tab-line ((t (:background "grey"))))
- '(tabbar-default ((t (:height 0.95))))
- '(tabbar-button ((t (:inherit tabbar-default :foreground "black" :background "grey" :box '(:line-width 1 :color "grey" :style nil)))))
- '(tabbar-separator ((t (:background "black"))))
- '(tabbar-selected ((t (:inherit tabbar-default :foreground "black" :background "grey" :bold t :box '(:line-width 1 :color "grey" :style nil)))))
- '(tabbar-selected-modified nil :foreground "peru" :bold t :box '(:line-width 1 :color "grey" :style nil))
- '(tabbar-unselected ((t (:inherit tabbar-default :foreground "Gray50" :background "grey" :bold t :box '(:line-width 1 :color "grey" :style nil)))))
- '(tabbar-unselected-modified nil :foreground "red" :box '(:line-width 1 :color "gray40" :style nil)))
-(dolist (face '(tabbar-default
-				tabbar-button
-				tabbar-selected
-				tabbar-selected-modified
-				tabbar-unselected
-				tabbar-unselected-modified))
-  (put face 'saved-face-comment "modify"))
+ '(tab-bar ((t (:background "grey"))))
+ '(tab-line ((t (:background "grey")))))
 
 ;; centaur-tabs
 (custom-set-faces

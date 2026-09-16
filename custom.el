@@ -21,8 +21,6 @@
       (java-pattern . "MMM-dd HH:mm:ss.SSS"))))
  '(require-final-newline nil)
  '(straight-check-for-modifications '(watch-files find-when-checking))
- '(tabbar-scroll-left-button '(("") ""))
- '(tabbar-scroll-right-button '(("") ""))
  '(toolbar-visible-p nil)
  '(vc-annotate-background "#1f3f4f")
  '(vc-annotate-color-map

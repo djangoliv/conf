@@ -11,7 +11,8 @@
 ## emacs files:
 * init.org: main configuration, tangled to `~/.emacs.d/init.el`
 * custom.el: `custom-set-variables` / `custom-set-faces`
-* dotemacs-term: standalone configuration for the terminal-only emacs frame
+* dotemacs-term: standalone configuration for the terminal-only emacs frame (tabs via built-in `tab-line`)
+* icons/term.xpm: tab icon for dotemacs-term (from mode-icons, GPL)
 * lisp/
   * djangoliv-theme.el: my Emacs skin (dark)
   * djangoliv-light-theme.el: light variant

@@ -181,69 +181,70 @@
 ;; term buffer: keep the last 50000 lines (0 = unlimited, grows without bound)
 (setq term-buffer-maximum-size 50000)
 
-;;;;;;;;; tabbar
-(add-to-list 'load-path "~/.emacs.d/mode-icons/")
-(setq tabbar-use-images nil)
-(require 'tabbar-ruler)
+;;;;;;;;; tabs (built-in tab-line, one fixed-order list per window)
+(require 'tab-line)
 
-(setq minor-mode-map-alist
-      (assq-delete-all 'tabbar-mode minor-mode-map-alist)) ;; pour que le C-c fonctionne
+(defvar my-term-icon
+  (let ((file (expand-file-name
+               "icons/term.xpm"
+               (file-name-directory (file-truename (or load-file-name "~/.emacs-terms"))))))
+    (when (file-exists-p file)
+      (propertize " " 'display (create-image file 'xpm nil :ascent 'center))))
+  "Terminal icon shown in front of every tab name, nil when the file is missing.")
 
-;; permet de ne pas afficher les buffers non pertinents (comme *scratch* par exemple):
-(when (require 'tabbar nil t)
-  (setq tabbar-buffer-groups-function
-	    (lambda () (list "All Buffers")))
-  (setq tabbar-buffer-list-function
-	    (lambda ()
-          (cl-remove-if
-           (lambda(buffer)
-             (or (string-equal "TAGS" (buffer-name buffer))
-                 (cl-find (aref (buffer-name buffer) 0) " *" )))
-           (buffer-list))))
-  (tabbar-mode))
+(defconst my-tab-pad
+  (propertize " " 'display '(space :width (14) :height (50) :ascent 68))
+  "Invisible spacer that sets the height of the tabs and pads them horizontally.")
 
-;; raccourcis
-(global-set-key [C-next] 'tabbar-forward-tab)
-(global-set-key [C-prior] 'tabbar-backward-tab)
+(defun my-tab-line-tab-name (buffer &optional _buffers)
+  "Tab name for BUFFER: padding, icon, name."
+  (concat my-tab-pad my-term-icon " " (buffer-name buffer) " "))
 
-;; tabbar group
-(defun tabbar-buffer-groups ()
-  (list
-   (cond
-    ((eq major-mode 'dired-mode)
-     "Dired"
-     )
-    ((eq major-mode 'org-mode)
-     "Dired"
-     )
-    ((string-equal "." (substring (buffer-name) 0 1)) "Conf Buffer")
-    (t
-     "User Buffer"
-     )
-    )))
-(setq tabbar-buffer-groups-function 'tabbar-buffer-groups)
+(defun my-tab-line-buffers-filter (buffers)
+  "Drop *scratch*-like and hidden buffers from the tab line."
+  (seq-remove (lambda (b) (memq (aref (buffer-name b) 0) '(?* ?\s))) buffers))
 
-(global-set-key "\M-+" 'tabbar-backward-group)
-(global-set-key "\M--" 'tabbar-forward-group)
+(defun my-tab-line-append-buffer (&optional buffer)
+  "Put BUFFER (default current) last in the fixed tab order of this window."
+  (let ((buffer (or buffer (current-buffer))))
+    (set-window-parameter nil 'tab-line-buffers
+                          (append (delq buffer (window-parameter nil 'tab-line-buffers))
+                                  (list buffer)))
+    (set-window-parameter nil 'tab-line-cache nil)))
 
-;; tabbar custom color
-(setq tabbar-background-color "gray11") ;; the color of the tabbar background
+(setq tab-line-tab-name-function #'my-tab-line-tab-name
+      tab-line-tabs-window-buffers-filter-function #'my-tab-line-buffers-filter
+      tab-line-close-button (propertize (concat "×" my-tab-pad) 'rear-nonsticky nil
+                                        'keymap tab-line-tab-close-map
+                                        'mouse-face 'tab-line-close-highlight
+                                        'help-echo "Click to close tab")
+      tab-line-close-tab-function #'kill-buffer
+      tab-line-new-button-show nil
+      tab-line-left-button ""            ; no scroll arrows
+      tab-line-right-button ""
+      tab-line-separator ""
+      tab-line-tab-face-functions nil)   ; no italic for non-file buffers
+
+;; height and horizontal padding come from `my-tab-pad', the box is the border
 (custom-set-faces
- '(tabbar-default ((t (:height 0.95))))
- '(tabbar-separator ((t (:background "black"))))
- '(tabbar-selected ((t (:inherit tabbar-default :foreground "gray60" :background "gray10" :bold t ))))
- '(tabbar-selected-modified ((t (:inherit tabbar-default :foreground "gray60" :background "gray10" :bold t ))))
- '(tabbar-unselected ((t (:inherit tabbar-default :foreground "gray30" :background "black" :bold t))))
- '(tabbar-unselected-modified ((t (:inherit tabbar-default :foreground "gray30" :background "black" :bold t))))
- '(tabbar-button ((t (:inherit tabbar-default :foreground "black" :background "black" )))))
+ '(tab-line ((t (:background "gray11" :height 1.0))))
+ '(tab-line-tab ((t (:inherit tab-line :foreground "gray60" :background "gray10" :bold t
+                     :box (:line-width 1 :color "gray35")))))
+ '(tab-line-tab-current ((t (:inherit tab-line-tab))))
+ '(tab-line-tab-inactive ((t (:inherit tab-line :foreground "gray30" :background "black" :bold t
+                              :box (:line-width 1 :color "gray25")))))
+ '(tab-line-tab-modified ((t (:inherit tab-line-tab-inactive))))
+ '(tab-line-highlight ((t (:inherit tab-line-tab))))
+ '(tab-line-close-highlight ((t (:foreground "white")))))
 
-(custom-set-variables
- '(tabbar-scroll-left-button (quote (("") "")))
- '(tabbar-scroll-right-button (quote (("") ""))))
-;; space around the label to make it looks less crowd.
-(advice-add 'tabbar-buffer-tab-label :filter-return
-            (lambda (label) (concat " " label " "))
-            '((name . fixup-tab-label-space-and-flag)))
+;; C-PageDown/C-PageUp: next/previous tab; C-S-PageDown/C-S-PageUp: move the
+;; current tab right/left.  drag-mouse-1 reorders too (bound by tab-line itself)
+(global-set-key [C-next]    #'tab-line-switch-to-next-tab)
+(global-set-key [C-prior]   #'tab-line-switch-to-prev-tab)
+(global-set-key [C-S-next]  #'tab-line-move-tab-forward)
+(global-set-key [C-S-prior] #'tab-line-move-tab-backward)
+
+(global-tab-line-mode 1)
 
 ;; paste du clipboard
 (global-set-key (kbd "C-M-y") 'x-clipboard-yank)
@@ -271,7 +272,7 @@
 (setq multi-term-dedicated-close-back-to-open-buffer-p t)
 
 (require 'multi-term)
-;; Permet d'avoir un term dans une tab de tabbar
+;; Permet d'avoir un term dans une tab
 (defvar term-number 1 "Term index in the current Emacs session.")
 (defun my-run-term ()
   "Lance le terminal dans la fenetre courante nom 'Term #', donc il est possible de lancer plusieurs terminaux"
@@ -280,6 +281,7 @@
   (text-scale-decrease 1)
   ;;(setq-default truncate-lines nil)
   (rename-buffer (concat "Term " (int-to-string term-number)))
+  (my-tab-line-append-buffer)           ; new tab goes last, in creation order
   (setq term-number (+ 1 term-number)))
 (global-set-key "\M-&" 'my-run-term) ;; mappe sur M-&
 (global-set-key (kbd "C-S-t") 'my-run-term) ;; mappe sur C-T
