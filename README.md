@@ -3,6 +3,7 @@
 ## shell configuration:
 * bashrc
 * inputrc
+* dircolors: `dircolors -p` dump, only change vs. defaults is other-writable dirs (777) in bold blue on dark grey (`01;34;48;5;236`) instead of blue on green; loaded by bashrc via `dircolors -b ~/.dircolors`
 * prompt.sh: kube-ps1 prompt (sourced from `~/.kube/prompt.sh`)
 * pythonrc.py
 * gitconfig: git aliases and defaults
