@@ -24,4 +24,4 @@
 * i3/config
 * i3/i3status.conf
 * i3/workspace-1.json: startup layout of workspace 1
-* i3/i3quit.sh: lock / poweroff / reboot menu
+* i3/i3quit.sh: exit menu ($mod+Shift+e): suspend / poweroff / reboot / logout / hibernate
