@@ -19,6 +19,14 @@ Configuration Minimal (sans librairies externes)
 #+BEGIN_SRC emacs-lisp
   ;;; -*- mode: emacs-lisp; lexical-binding: t -*-
   (setq native-comp-async-report-warnings-errors 'silent)
+  ;; Emacs 31 warns about files without a lexical-binding cookie; ahg has none.
+  ;; warnings.el is not preloaded, hence the defvar.
+  (defvar warning-suppress-types nil)
+  (add-to-list 'warning-suppress-types
+               `(files missing-lexbind-cookie
+                       ,(abbreviate-file-name
+                         (expand-file-name "straight/build/ahg/ahg.el"
+                                           user-emacs-directory))))
   (setq package-quickstart nil)
   ;; Garbage collector
   (setq gc-cons-threshold (* 50 1000 1000))
@@ -823,7 +831,8 @@ literal color, instead of letting dimmer signal an error."
 #+BEGIN_SRC emacs-lisp
   (use-package org-crypt
     :straight (:type built-in)
-    :defer 1
+    :after org
+    :demand t
     :config
     (org-crypt-use-before-save-magic)
     (setq org-tags-exclude-from-inheritance (quote ("crypt")))
@@ -1887,6 +1896,13 @@ literal color, instead of letting dimmer signal an error."
     (add-to-list 'auto-mode-alist '("\\Dockerfile*" . dockerfile-mode)))
   (use-package docker-compose-mode :straight t :defer 1)
 #+End_SRC
+** Terraform / OpenTofu
+#+BEGIN_SRC emacs-lisp
+  ;; .tf, .tfvars, .tofu (hcl-mode, its dependency, handles .hcl)
+  (use-package terraform-mode
+    :straight t
+    :defer t)
+#+END_SRC
 ** database SPARQL/RQL
 #+BEGIN_SRC emacs-lisp
   ;; SPARQL
