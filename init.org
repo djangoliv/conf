@@ -2450,8 +2450,6 @@ literal color, instead of letting dimmer signal an error."
      ((looking-at "hom") (setq directory "~/"))
      ((looking-at "doc") (setq directory "~/doc/"))
      ((looking-at "dev") (setq directory "~/dev/"))
-     ((looking-at "for") (setq directory "~/workspaces/logilab/formation2"))
-     ((looking-at "aff") (setq directory "~/workspaces/logilab/affaires"))
      ((looking-at "too") (setq directory "~/Tools"))
      ((looking-at "lis") (setq directory "~/.emacs.d/lisp/"))
      (t (setq found nil)))
